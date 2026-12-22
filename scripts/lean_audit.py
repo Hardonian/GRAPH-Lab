@@ -25,8 +25,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from uniform_witness import fixture_certificate
-
 REPO = Path(__file__).resolve().parents[1]
 LEAN_DIR = REPO / "lean"
 
@@ -165,6 +163,11 @@ def audit(report, run):
 
     lake("build")
     report["lake_build"] = True
+    script_dir = str(Path(__file__).resolve().parent)
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    from uniform_witness import fixture_certificate
+
     witness = fixture_certificate()
     names.extend(theorem_names(witness))
     commands = [f"#print axioms {name}" for name in names]
@@ -201,6 +204,7 @@ def main():
         audit(report, run)
         report["passed"] = True
     except (
+        ImportError,
         OSError,
         ValueError,
         TypeError,
