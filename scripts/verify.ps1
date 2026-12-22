@@ -9,7 +9,6 @@ if ($args -contains "--json") {
     python scripts/verification_receipt.py (Join-Path $PSHOME "pwsh.exe") -NoProfile -File scripts/verify.ps1
     exit $LASTEXITCODE
 }
-$env:ELAN_TOOLCHAIN = (Get-Content lean/lean-toolchain -Raw).Trim()
 $FAIL = 0
 function Run-Gate($name, [scriptblock]$action) {
     Write-Host "== $name ==" -ForegroundColor Cyan
@@ -64,6 +63,7 @@ Run-Gate "py-mypy" { uv run mypy python/graphlab }
 Run-Gate "py-pytest" { uv run pytest -q }
 
 if (Test-Path (Join-Path $repoDir "lean")) {
+    $env:ELAN_TOOLCHAIN = (Get-Content (Join-Path $repoDir "lean\lean-toolchain") -Raw).Trim()
     Run-Gate "lean-audit" { python scripts\lean_audit.py --json }
 } else {
     Write-Host "== lean =="

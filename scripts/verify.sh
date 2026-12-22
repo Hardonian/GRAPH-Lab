@@ -7,7 +7,6 @@ cd "$(dirname "$0")/.."
 if [[ "${1:-}" == --json ]]; then
   exec python3 scripts/verification_receipt.py "$BASH" scripts/verify.sh
 fi
-export ELAN_TOOLCHAIN="$(tr -d '\r\n' < lean/lean-toolchain)"
 FAIL=0
 run() {
   local name="$1"; shift
@@ -25,6 +24,7 @@ run "py-mypy"    uv run mypy python/graphlab
 run "py-pytest"  uv run pytest -q
 
 if [ -d lean ]; then
+  export ELAN_TOOLCHAIN="$(tr -d '\r\n' < lean/lean-toolchain)"
   run "lean-audit" python3 scripts/lean_audit.py --json
 else
   echo "== lean =="
